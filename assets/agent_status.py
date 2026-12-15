@@ -1400,12 +1400,18 @@ def configure_hooks(install=True):
                     for event in harness.hook_events
                 }
         else:
+            if not install and "hooks" not in data:
+                continue
             hooks = data.setdefault("hooks", {})
             for event in list(hooks):
+                if not hooks[event]:
+                    continue
                 kept = []
                 for group in hooks[event]:
                     remaining = [h for h in group.get("hooks", []) if str(script) not in h.get("command", "")]
-                    if remaining:
+                    if len(remaining) == len(group.get("hooks", [])):
+                        kept.append(group)
+                    elif remaining:
                         kept.append({**group, "hooks": remaining})
                 if kept:
                     hooks[event] = kept

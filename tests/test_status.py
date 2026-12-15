@@ -400,6 +400,19 @@ class IntegrationTests(unittest.TestCase):
         self.assertTrue(link.is_symlink())
         self.assertEqual(json.loads(target.read_text()), {"theme":"dark","hooks":{}})
 
+    def test_uninstall_leaves_unrelated_settings_and_empty_groups_alone(self):
+        claude = self.root / ".claude/settings.json"
+        claude.parent.mkdir()
+        claude.write_text('{"theme":"light"}')
+        with contextlib.redirect_stdout(io.StringIO()):
+            status.configure_hooks(False)
+            self.assertEqual(claude.read_text(), '{"theme":"light"}')
+            original = {"hooks": {"PreCompact": [], "Stop": [{"matcher": "custom", "hooks": []}]}}
+            claude.write_text(json.dumps(original))
+            status.configure_hooks()
+            status.configure_hooks(False)
+            self.assertEqual(json.loads(claude.read_text()), original)
+
     def test_install_is_idempotent_preserves_hooks_and_uninstalls_only_ours(self):
         original = {"theme": "dark", "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "existing-hook"}]}]}}
         claude = self.root / ".claude/settings.json"

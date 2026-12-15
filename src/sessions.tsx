@@ -12,6 +12,7 @@ import {
 import {
   ConfigureHarnessAction,
   InstallHooksAction,
+  RemoveHooksAction,
   SessionActions,
 } from "./actions";
 import { cloudProviders } from "./cloud-harnesses";
@@ -95,7 +96,6 @@ export default function Sessions({
         setSelectedId(id);
         if (id === previewTarget) setPreviewTarget(undefined);
       }}
-      navigationTitle="Agent Sessions"
       searchBarAccessory={
         <List.Dropdown
           tooltip="Filter sessions"
@@ -141,7 +141,11 @@ export default function Sessions({
               icon={{ source: Icon.ExclamationMark, tintColor: Color.Orange }}
               actions={
                 <ActionPanel>
-                  <Action title="Retry" onAction={refresh} />
+                  <Action
+                    title="Retry"
+                    icon={Icon.ArrowClockwise}
+                    onAction={refresh}
+                  />
                   {provider && <ConfigureHarnessAction provider={provider} />}
                 </ActionPanel>
               }
@@ -264,7 +268,14 @@ export default function Sessions({
             actions={
               <ActionPanel>
                 <InstallHooksAction refresh={refresh} />
-                <Action title="Refresh" onAction={refresh} />
+                {data?.hooksInstalled && (
+                  <RemoveHooksAction refresh={refresh} />
+                )}
+                <Action
+                  title="Refresh"
+                  icon={Icon.ArrowClockwise}
+                  onAction={refresh}
+                />
               </ActionPanel>
             }
           />

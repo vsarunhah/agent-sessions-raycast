@@ -4,6 +4,8 @@ See which agents need your attention, what’s running, and what just finished. 
 
 Rows show a question, approval request, or one-line excerpt from the agent’s latest visible response. Local previews need no API key or additional model calls.
 
+![Agent Sessions showing approval requests, grouped workers, and recent replies with sample data](media/overview.jpg)
+
 | Action | Shortcut in Agent Sessions |
 | --- | --- |
 | Open the selected session in its original app or terminal | Return |
@@ -11,6 +13,13 @@ Rows show a question, approval request, or one-line excerpt from the agent’s l
 | Mark as read | ⌘⇧R |
 | Clear a Ready or Idle session | ⌘⇧⌫ |
 | Clear all read Ready and Idle sessions | ⌘⌥⌫ |
+
+## Get started in Raycast
+
+1. Open **Agent Sessions** to see recent activity. Local sessions need no API keys. The extension requires macOS and Python 3.9 or newer at `/usr/bin/python3`, available through the Xcode Command Line Tools.
+2. In **Manage Widgets**, add **Agent Sessions** to Root Search. Enable **Agent Status Menu Bar** in Raycast settings for counts while the window is closed.
+3. For additional approval and question tracking, select **Enable Approval & Question Tracking** under **Tracking** and review the installation prompt. This updates [local agent configuration files](#local-data-and-hooks). Restart the agents and review new Codex hooks in `/hooks`.
+4. To remove hooks, select **Lifecycle Hooks Installed**, press ⌘K, and choose **Remove Attention Hooks** before uninstalling the extension. Local event history and backups remain in `~/.local/share/agent-sessions/`.
 
 ## Install from source
 
@@ -23,10 +32,7 @@ npm ci
 npm run dev
 ```
 
-1. For local approval and question tracking, optionally choose **Install Attention Hooks** in Raycast or run `npm run setup-hooks` in a second terminal. This updates [local agent configuration files](#local-data-and-hooks). Restart the agents and review the new Codex hooks in `/hooks`.
-2. In Raycast, run **Manage Widgets**, find **Agent Sessions**, and add it. Use a wider card to see more sessions and longer work updates.
-3. Run **Agent Sessions** for the searchable list. Use its dropdown to filter by agent or attention needed.
-4. Optionally enable **Agent Status Menu Bar** in Raycast to keep counts visible while Raycast is closed.
+Then follow the steps above. From the source directory you can also run `npm run setup-hooks` to install the optional hooks.
 
 ## Optional cloud connections
 
@@ -59,6 +65,11 @@ Codex and Claude hooks track pending tool-call and elicitation IDs separately. A
 Antigravity working status comes from the running app's local `GetAllCascadeTrajectories` service. A live running session appears even before it is saved in the history database, and a long-running task stays active while the live service confirms it. The saved database still supplies recent finished sessions. If the service cannot be reached, the list shows a warning and retains saved history.
 
 ## Working with sessions
+
+| Approval details | Grouped workers |
+| --- | --- |
+| ![An approval request and reported file edits](media/approval.jpg) | ![Two workers on a single Codex session](media/workers.jpg) |
+
 
 Press Enter on a row or click a widget item to return to the live session. Hooks can identify an iTerm pane or a macOS Terminal tab. For tmux inside those terminals, the opener selects the recorded pane when its session has one attached client. The first Terminal tab selection may prompt for macOS Automation permission. When a hook identifies Cursor or VS Code, Raycast can bring that editor forward. Other terminals use the session link when available.
 
@@ -95,7 +106,7 @@ The installer adds monitoring hooks to `~/.codex/hooks.json`, `~/.claude/setting
 
 Hook state is stored in `~/.local/share/agent-sessions/events.sqlite3`: session ID, provider, project path, status, timestamps, and short excerpts of replies or pending requests. Raycast shows the question or approval description when available. The collector selects user-facing request fields and omits raw commands and other tool arguments from pending approval descriptions. Previews can contain sensitive reply text, project paths and file names. Local transcripts stay on your computer. Optional cloud readers contact Devin and Linear directly, using keys stored in Raycast password preferences.
 
-Remove only this extension's hooks while preserving other hooks:
+If you have a source checkout, you can also remove the hooks from the project directory.
 
 ```sh
 npm run remove-hooks
